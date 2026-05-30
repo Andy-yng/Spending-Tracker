@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  clerkId   String   @unique
+  email     String   @unique
+  name      String
+  createdAt DateTime @default(now())
+
+  transactions       Transaction[]
+  billsCreated       Bill[]
+  billParticipations BillParticipant[]
+  friendships        Friendship[]
+  spendingGoals      SpendingGoal[]
+}
+
+model Transaction {
+  id          String   @id @default(uuid())
+  userId      String
+  amount      Float
+  type        String   // "income" or "expense"
+  category    String
+  description String?
+  date        DateTime
+  billId      String?
+  createdAt   DateTime @default(now())
+
+  user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bill Bill? @relation(fields: [billId], references: [id], onDelete: SetNull)
+}
+
+model Bill {
+  id          String   @id @default(uuid())
+  createdById String
+  description String
+  totalAmount Float
+  date        DateTime
+  createdAt   DateTime @default(now())
+
+  createdBy    User              @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  participants BillParticipant[]
+  transactions Transaction[]
+}
+
+model BillParticipant {
+  id         String  @id @default(uuid())
+  billId     String
+  userId     String?
+  friendName String
+  share      Float
+  isPayer    Boolean @default(false)
+
+  bill Bill  @relation(fields: [billId], references: [id], onDelete: Cascade)
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
+model Friendship {
+  id         String   @id @default(uuid())
+  userId     String
+  friendName String
+  balance    Float    @default(0) // positive = friend owes user, negative = user owes friend
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, friendName])
+}
+
+model SpendingGoal {
+  id        String   @id @default(uuid())
+  userId    String
+  category  String
+  amount    Float
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, category])
+}

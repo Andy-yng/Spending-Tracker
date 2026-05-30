@@ -1,0 +1,16 @@
+export const CATEGORIES = [
+  "Groceries",
+  "Eating Out",
+  "Transport",
+  "Rent",
+  "Utilities",
+  "Entertainment",
+  "Health",
+  "Shopping",
+  "Subscription",
+  "Insurance",
+  "Car",
+  "Savings",
+  "Investments",
+  "Other",
+];
